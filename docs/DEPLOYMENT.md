@@ -17,7 +17,9 @@ The production build and submit scripts call `scripts/release/assert-release-rea
    that commit is an ancestor of the checked-out approval commit;
 3. only `release/manifest.json` differs between the source candidate and the
    approval commit; and
-4. an authorized release manager explicitly sets the production approval variable.
+4. the production approval variable is explicitly set and the current commit is bound by a valid signed annotated release tag.
+
+Only an authorized release manager may set the approval variable under project policy. The local script does not authenticate the person who sets it; protected environment access and trusted signing-key custody must be enforced independently before production release.
 
 Do not bypass this guard. A successful EAS build is an artifact, not approval to ship.
 

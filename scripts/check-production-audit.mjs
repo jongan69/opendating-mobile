@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import { parseAuditResult } from "./release/lib/parse-audit-result.mjs";
 
 const root = new URL("../", import.meta.url);
 const exceptionsUrl = new URL("../security/audit-exceptions.json", import.meta.url);
@@ -10,14 +11,7 @@ const audit = spawnSync("bun", ["audit", "--json", "--audit-level=high"], {
   stdio: ["ignore", "pipe", "pipe"],
 });
 
-if (audit.error) throw audit.error;
-
-let report;
-try {
-  report = JSON.parse(audit.stdout || "{}");
-} catch {
-  throw new Error(`bun audit did not return JSON: ${audit.stderr.trim()}`);
-}
+const report = parseAuditResult(audit);
 
 const blocking = new Map(
   Object.entries(report)
