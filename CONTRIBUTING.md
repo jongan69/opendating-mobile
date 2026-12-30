@@ -2,12 +2,14 @@
 
 ## Getting Started
 
+Use Node.js 22 and Bun 1.3.14, matching the project lockfile and CI.
+
 ```bash
 git clone https://github.com/jongan69/opendating-mobile.git
 cd opendating-mobile
 cp .env.example .env
-npm ci
-npm run typecheck
+bun install --frozen-lockfile
+bun run typecheck
 ```
 
 ## Development Workflow
@@ -16,11 +18,12 @@ npm run typecheck
 2. Make your changes
 3. Run the quality checks:
    ```bash
-   npm run typecheck   # Must pass with 0 errors
-   npm run lint        # Must pass with 0 errors
-   npm test            # Must pass
-   npm run security:audit
-   npm run release:validate
+   bun run typecheck   # Must pass with 0 errors
+   bun run lint        # Must pass with 0 errors
+   bun run test            # Must pass
+   bun run test:release-tools
+   bun run security:audit
+   bun run release:validate
    ```
 4. Test on at least one platform (iOS simulator, Android emulator, or physical device)
 5. Open a PR using the PR template

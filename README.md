@@ -16,13 +16,12 @@
   <a href="https://docs.expo.dev/versions/v57.0.0/"><img alt="Expo SDK 57" src="https://img.shields.io/badge/expo--sdk-57-blue?logo=expo"></a>
   <a href="https://www.typescriptlang.org/"><img alt="TypeScript strict" src="https://img.shields.io/badge/typescript-strict-3178c6?logo=typescript"></a>
   <a href="https://reactnative.dev/"><img alt="React Native 0.86" src="https://img.shields.io/badge/react--native-0.86-61dafb?logo=react"></a>
-  <a href="../../actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/badge/CI-passing-brightgreen"></a>
   <img alt="Platforms Web iOS Android" src="https://img.shields.io/badge/platforms-Web%20%7C%20iOS%20%7C%20Android-lightgrey">
 </p>
 
 <br>
 
-> **Release status:** The [web app is live](https://opendating-mobile.expo.app/). Native 0.1.1 remains a proposed launch candidate; approval is not effective until `release/manifest.json` records the reviewed source SHA, artifact IDs, and checksums. See [Release Status](docs/RELEASE-STATUS.md) for verified capabilities.
+> **Native release blocked.** The [release manifest](release/manifest.json) records the status of the 0.1.1 candidate. A successful build or a valid manifest alone does not authorize a release. See [release status](docs/RELEASE-STATUS.md), [CI runs](https://github.com/jongan69/opendating-mobile/actions/workflows/ci.yml) and the [web app](https://opendating-mobile.expo.app/).
 
 ## What is OpenDating?
 
@@ -116,11 +115,13 @@ post-GA work.
 └──────────────────────────────────────────────┘
 ```
 
-**The mobile app does not depend on backend implementation code.** Integration uses the published `opendating-protocol@0.1.0` registry artifact (installed through the `^0.1.0` range), advertised service capabilities, and the OpenDating protocol specification. Protocol `0.1` is experimental; package `0.1.1` is pending registry publication and verification.
+**The mobile app does not depend on backend implementation code.** Integration uses the published `opendating-protocol@0.1.0` registry artifact (pinned in `package.json`), advertised service capabilities, and the OpenDating protocol specification. Protocol `0.1` is experimental; package `0.1.1` is pending registry publication and verification.
 
 <br>
 
 ## Quick Start
+
+Use Bun 1.3.14 and Node.js 22. The repository tracks `bun.lock`. Use the frozen install below to match CI. Native builds also require the Android SDK or Xcode on macOS for iOS.
 
 ```bash
 # Clone
@@ -129,21 +130,26 @@ cd opendating-mobile
 
 # Install
 cp .env.example .env
-npm ci
+bun install --frozen-lockfile
 
-# Run
-npm start                # Expo dev server
-npm run ios              # iOS simulator
-npm run android          # Android emulator
+# Start the development server
+bun run start
 ```
 
-### Quality Commands
+Use `bun run web` for a browser session, `bun run android` for an Android development build or `bun run ios` for an iOS development build on macOS.
+
+### Quality checks
 
 ```bash
-npm run typecheck        # TypeScript strict — must pass with 0 errors
-npm run lint             # ESLint — must pass with 0 errors
-npm test                 # Jest test suite
+bun run check:duplicates
+bun run typecheck
+bun run lint
+bun run test
+bun run test:release-tools
+bun run release:validate
 ```
+
+For a local web export, run `bun run export:web`. Run `bun run security:audit` with registry access. Review the [tracked audit exception](https://github.com/jongan69/opendating-mobile/issues/17) if that check fails. The manifest validator checks structure and reports the release state. It does not approve builds or submissions.
 
 <br>
 
@@ -174,16 +180,16 @@ npm test                 # Jest test suite
 | **Language** | TypeScript (strict) | 6.0 |
 | **Navigation** | Expo Router | ~57 |
 | **UI Components** | @expo/ui | ~57 |
-| **Nostr Client** | @nostr-dev-kit/ndk | ^2.15 |
-| **Protocol** | opendating-protocol | ^0.1.0 (registry: 0.1.0; 0.1.1 pending) |
-| **Gestures** | react-native-gesture-handler | ~2.32 |
-| **Animation** | react-native-reanimated | ^4.5 |
-| **Images** | expo-image | ~57 |
-| **Secure Storage** | expo-secure-store | ^57 |
-| **Location** | expo-location | ^57 |
-| **Photos** | expo-image-picker | ^57 |
-| **Haptics** | expo-haptics | ^57 |
-| **SVG** | react-native-svg | latest |
+| **Nostr Client** | @nostr-dev-kit/ndk | ^2.18.1 |
+| **Protocol** | opendating-protocol | 0.1.0 |
+| **Gestures** | react-native-gesture-handler | ~2.32.0 |
+| **Animation** | react-native-reanimated | 4.5.1 |
+| **Images** | expo-image | ~57.0.3 |
+| **Secure Storage** | expo-secure-store | ^57.0.1 |
+| **Location** | expo-location | ~57.0.12 |
+| **Photos** | expo-image-picker | ~57.0.12 |
+| **Haptics** | expo-haptics | ^57.0.1 |
+| **SVG** | react-native-svg | 15.15.4 |
 
 <br>
 
@@ -192,8 +198,8 @@ npm test                 # Jest test suite
 OpenDating Mobile is open source and welcomes contributions. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, code style guide, and privacy rules.
 
 Before submitting a PR:
-- `npm run typecheck` must pass (0 errors)
-- `npm run lint` must pass (0 errors)
+- `bun run typecheck` must pass (0 errors)
+- `bun run lint` must pass (0 errors)
 - No backend implementation imports
 - No hardcoded service pubkeys
 - No raw GPS, nsec, or decrypted message plaintext in new code
